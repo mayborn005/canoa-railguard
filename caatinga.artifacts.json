@@ -1,0 +1,32 @@
+{
+  "project": "canoa-railguard",
+  "networks": {
+    "testnet": {
+      "contracts": {
+        "canoaSettlement": {
+          "contractId": "CCMLTV45GOIXUNNY4R33NQYPJTMNCTUWPEADIW4O6MXPAGCABQ3NTSWV",
+          "wasmHash": "7a7ec12413f2fd3c8cba11da379b7c4e736acb509466b94741fa217566dc9f38",
+          "deployedAt": "2026-12-07T07:49:04.975Z",
+          "sourcePath": "./contracts/canoa-settlement",
+          "wasmPath": "./target/wasm32v1-none/release/canoa_settlement.wasm",
+          "dependencies": [],
+          "resolvedDeployArgs": {
+            "admin": "GDOOK6J7XSAATCS4LRFAVKBNEDMU35XQRNNHVLVATHFQJRWJFCXRG2OQ"
+          },
+          "metadata": {
+            "gitCommit": "65b1a1221a4f42b1f5e1ab8b61443856cf0ac728",
+            "rustcVersion": "rustc 1.100.0 (0ef1bc386 2026-11-09)",
+            "caatingaVersion": "3.14.1",
+            "network": "testnet",
+            "timestamp": "2026-12-07T07:49:04.971Z",
+            "checksum": "7a7ec12413f2fd3c8cba11da379b7c4e736acb509466b94741fa217566dc9f38"
+          }
+        }
+      },
+      "dependencyGraph": {
+        "canoaSettlement": []
+      }
+    }
+  },
+  "version": 2
+}

@@ -1,0 +1,6 @@
+[workspace]
+resolver = "2"
+members = ["contracts/canoa-settlement"]
+
+[profile.release]
+overflow-checks = true

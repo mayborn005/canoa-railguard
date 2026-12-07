@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Caatinga Sentinel · Soroban Ops Control Room</title>
+    <style>
+      :root { --ink:#e7f2ed; --muted:#8ca09b; --bg:#07100f; --panel:rgba(13,28,25,.78); --line:rgba(168,235,213,.13); --lime:#b8ff72; --cyan:#69e8df; --orange:#ffb86b; --red:#ff7d87; }
+      * { box-sizing:border-box; }
+      body { margin:0; min-height:100vh; color:var(--ink); background:radial-gradient(circle at 70% 0%, #17372b 0, transparent 33%), radial-gradient(circle at 10% 40%, #102d31 0, transparent 30%), var(--bg); font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      body:before { content:""; position:fixed; inset:0; pointer-events:none; opacity:.18; background-image:linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px),linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px); background-size:48px 48px; mask-image:linear-gradient(to bottom,black,transparent 90%); }
+      .shell { width:min(1440px, calc(100% - 48px)); margin:auto; padding:28px 0 54px; position:relative; }
+      header { display:flex; align-items:center; justify-content:space-between; padding:8px 0 46px; }
+      .brand { display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.08em; font-size:13px; }
+      .mark { width:28px; height:28px; display:grid; place-items:center; color:#07100f; background:var(--lime); clip-path:polygon(50% 0, 100% 25%, 86% 100%, 14% 100%, 0 25%); }
+      .topline { display:flex; align-items:center; gap:18px; color:var(--muted); font-size:11px; }
+      .pill { border:1px solid rgba(184,255,114,.3); color:var(--lime); background:rgba(184,255,114,.06); padding:7px 11px; border-radius:999px; }
+      .eyebrow { color:var(--lime); letter-spacing:.2em; font-size:11px; text-transform:uppercase; margin-bottom:18px; }
+      h1 { font-family:Inter, ui-sans-serif, system-ui, sans-serif; font-size:clamp(38px, 7vw, 82px); letter-spacing:-.07em; line-height:.94; max-width:820px; margin:0; font-weight:800; }
+      h1 em { color:var(--lime); font-style:normal; }
+      .lede { max-width:680px; color:var(--muted); line-height:1.7; font-size:14px; margin:24px 0 30px; }
+      .hero { display:flex; justify-content:space-between; align-items:flex-end; gap:40px; margin-bottom:48px; }
+      .actions { display:flex; gap:10px; flex-wrap:wrap; }
+      button { border:1px solid var(--line); color:var(--ink); background:rgba(255,255,255,.045); padding:12px 15px; border-radius:8px; cursor:pointer; font:inherit; font-size:11px; transition:.2s ease; }
+      button:hover { transform:translateY(-2px); border-color:var(--cyan); background:rgba(105,232,223,.08); }
+      button.primary { color:#07100f; background:var(--lime); border-color:var(--lime); font-weight:800; }
+      .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; }
+      .panel { border:1px solid var(--line); background:linear-gradient(145deg, rgba(20,42,36,.82), rgba(7,16,15,.72)); border-radius:14px; box-shadow:0 18px 60px rgba(0,0,0,.16); backdrop-filter:blur(12px); }
+      .metric { padding:20px; min-height:142px; position:relative; overflow:hidden; }
+      .metric:after { content:""; width:90px; height:90px; border:1px solid rgba(105,232,223,.15); border-radius:50%; position:absolute; right:-35px; bottom:-42px; }
+      .label { color:var(--muted); font-size:10px; text-transform:uppercase; letter-spacing:.15em; }
+      .value { font-size:29px; margin-top:20px; letter-spacing:-.08em; color:var(--lime); }
+      .sub { color:var(--muted); font-size:10px; margin-top:9px; }
+      .main { display:grid; grid-template-columns:1.35fr .65fr; gap:12px; margin-top:12px; }
+      .section { padding:22px; }
+      .section-head { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+      .section-title { font-size:12px; letter-spacing:.1em; text-transform:uppercase; }
+      .section-note { color:var(--muted); font-size:10px; }
+      .timeline { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+      .step { border:1px solid var(--line); padding:16px; border-radius:10px; min-height:116px; position:relative; }
+      .step.active { border-color:rgba(184,255,114,.55); background:rgba(184,255,114,.07); }
+      .step.done { border-color:rgba(105,232,223,.35); }
+      .step .num { color:var(--lime); font-size:10px; }
+      .step h3 { font-family:Inter,system-ui,sans-serif; font-size:14px; margin:18px 0 8px; }
+      .step p { color:var(--muted); font-size:10px; line-height:1.6; margin:0; }
+      .contract { margin-top:16px; padding:14px; border-radius:9px; border:1px dashed rgba(105,232,223,.24); display:flex; justify-content:space-between; gap:20px; align-items:center; }
+      code { color:var(--cyan); font-size:11px; word-break:break-all; }
+      .event-list { display:flex; flex-direction:column; gap:9px; }
+      .event { display:grid; grid-template-columns:82px 1fr auto; gap:12px; align-items:center; padding:13px 0; border-bottom:1px solid var(--line); font-size:11px; }
+      .event:last-child { border-bottom:0; }
+      .event-type { color:var(--lime); }
+      .event-meta { color:var(--muted); font-size:10px; }
+      .badge { color:var(--cyan); border:1px solid rgba(105,232,223,.28); padding:5px 7px; border-radius:5px; font-size:9px; }
+      .activity { display:flex; flex-direction:column; gap:13px; }
+      .activity-row { display:grid; grid-template-columns:10px 1fr; gap:11px; font-size:11px; line-height:1.5; }
+      .payment-panel { display:grid; grid-template-columns:1fr 1.2fr; gap:18px; align-items:stretch; }
+      .payment-card { border:1px solid rgba(184,255,114,.28); border-radius:10px; padding:18px; background:linear-gradient(135deg,rgba(184,255,114,.08),rgba(105,232,223,.04)); }
+      .payment-card h3 { font-family:Inter,system-ui,sans-serif; margin:8px 0 10px; font-size:22px; letter-spacing:-.05em; }
+      .payment-copy { color:var(--muted); font-size:10px; line-height:1.7; }
+      .payment-state { display:flex; flex-wrap:wrap; gap:7px; margin-top:15px; }
+      .state-chip { padding:7px 9px; border:1px solid var(--line); border-radius:6px; color:var(--muted); font-size:9px; text-transform:uppercase; }
+      .state-chip.live { color:var(--lime); border-color:rgba(184,255,114,.45); background:rgba(184,255,114,.08); }
+      .payment-log { display:flex; flex-direction:column; gap:8px; }
+      .payment-log-row { display:flex; justify-content:space-between; gap:18px; padding:10px 0; border-bottom:1px solid var(--line); font-size:10px; }
+      .payment-log-row span:last-child { color:var(--cyan); }
+      .quote-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:16px; }
+      .quote-cell { padding:10px; border:1px solid var(--line); border-radius:6px; }
+      .quote-cell strong { display:block; margin-top:6px; color:var(--lime); font-size:15px; }
+      .risk-list { display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:14px; }
+      .risk { color:var(--muted); font-size:9px; padding:7px 8px; border:1px solid var(--line); border-radius:5px; }
+      .risk.pass { color:var(--cyan); border-color:rgba(105,232,223,.25); }
+      .receipt { margin-top:12px; color:var(--muted); font-size:9px; word-break:break-all; }
+      .dot { width:7px; height:7px; border-radius:50%; background:var(--cyan); margin-top:5px; box-shadow:0 0 12px var(--cyan); }
+      .dot.failure { background:var(--red); box-shadow:0 0 12px var(--red); }
+      .dot.retry { background:var(--orange); box-shadow:0 0 12px var(--orange); }
+      .time { display:block; color:var(--muted); font-size:9px; margin-top:4px; }
+      footer { display:flex; justify-content:space-between; color:var(--muted); font-size:10px; margin-top:24px; }
+      @media(max-width:900px) { .hero { display:block; } .actions { margin-top:25px; } .grid { grid-template-columns:repeat(2,1fr); } .main { grid-template-columns:1fr; } }
+      @media(max-width:900px) { .payment-panel { grid-template-columns:1fr; } }
+      @media(max-width:540px) { .shell { width:min(100% - 28px, 1440px); } header { padding-bottom:30px; } .topline span:first-child { display:none; } .grid { grid-template-columns:1fr; } .timeline { grid-template-columns:1fr; } .event { grid-template-columns:1fr auto; } .event-meta { grid-column:1 / -1; } }
+    </style>
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="brand"><span class="mark">✦</span> CAATINGA / SENTINEL</div>
+        <div class="topline"><span>SOROBAN OPS CONTROL ROOM</span><span class="pill" id="status-pill">● LIVE / LOCAL</span></div>
+      </header>
+      <section class="hero">
+        <div>
+          <div class="eyebrow">Artifact-aware automation · testnet</div>
+          <h1>Your backend should survive the <em>upgrade.</em></h1>
+          <p class="lede">Sentinel watches Caatinga deployment artifacts, keeps your contract identity fresh, and turns Soroban events into reliable, idempotent automation.</p>
+        </div>
+        <div class="actions"><button class="primary" id="seed-btn">▶ Replay demo stream</button><button id="failure-btn">⚡ Inject RPC fault</button></div>
+      </section>
+      <section class="grid">
+        <div class="panel metric"><div class="label">Network</div><div class="value" id="network">TESTNET</div><div class="sub">Soroban RPC · connected</div></div>
+        <div class="panel metric"><div class="label">Artifact status</div><div class="value" id="artifact-status">FRESH</div><div class="sub" id="wasm-hash">wasm: loading…</div></div>
+        <div class="panel metric"><div class="label">Events indexed</div><div class="value" id="event-count">0</div><div class="sub">deduplicated ledger events</div></div>
+        <div class="panel metric"><div class="label">Reliability</div><div class="value" id="reliability">100%</div><div class="sub" id="retry-copy">0 retries · 0 failures</div></div>
+      </section>
+      <section class="main">
+        <div class="panel section">
+          <div class="section-head"><div class="section-title">Deployment lifecycle</div><div class="section-note">artifact-driven · no hardcoded IDs</div></div>
+          <div class="timeline"><div class="step done"><div class="num">01 / DEPLOYED</div><h3>v1 · BountyVault</h3><p>Contract identity resolved from Caatinga artifacts.</p></div><div class="step active"><div class="num">02 / WATCHING</div><h3>Upgrade-safe runtime</h3><p>Watcher is ready to detect a new WASM hash or contract ID.</p></div><div class="step"><div class="num">03 / VERIFIED</div><h3>Replay without drift</h3><p>Events remain idempotent across contract lifecycle changes.</p></div></div>
+          <div class="contract"><span><span class="label">Active contract</span><br><code id="contract-id">loading…</code></span><span class="badge" id="contract-badge">ARTIFACT v2</span></div>
+        </div>
+        <div class="panel section"><div class="section-head"><div class="section-title">Reliability loop</div><div class="section-note">operator evidence</div></div><div class="activity" id="activity"><div class="activity-row"><span class="dot"></span><div>Sentinel initialized<span class="time">waiting for the first event</span></div></div></div></div>
+      </section>
+      <section class="panel section" style="margin-top:12px"><div class="section-head"><div class="section-title">Live event stream</div><div class="section-note" id="event-note">No events yet · replay the demo to populate</div></div><div class="event-list" id="events"><div class="event"><span class="event-type">—</span><span>Awaiting Soroban events</span><span class="badge">READY</span></div></div></section>
+      <section class="panel section" style="margin-top:12px"><div class="section-head"><div class="section-title">Canoa settlement rail</div><div class="section-note">USDC SAC · partial-state safe</div></div><div class="payment-panel"><div class="payment-card"><div class="eyebrow" style="margin-bottom:0">cross-border invoice</div><h3>US → Brazil / $250.00</h3><div class="payment-copy">A programmable escrow for Latin American freelancers and micro-businesses. The demo deliberately fails between funding and settlement, then recovers without double-paying.</div><div class="quote-grid" id="payment-quote"><div class="quote-cell"><span class="label">Gross</span><strong>$250.00</strong></div><div class="quote-cell"><span class="label">Operator fee</span><strong>$2.50</strong></div><div class="quote-cell"><span class="label">Payee receives</span><strong>$247.50</strong></div></div><div class="risk-list" id="risk-list"><div class="risk pass">✓ Testnet boundary</div><div class="risk pass">✓ Asset recognized</div></div><div class="payment-state" id="payment-states"><span class="state-chip">created</span><span class="state-chip">funded</span><span class="state-chip">settlement_pending</span><span class="state-chip">settled</span></div><button class="primary" id="payment-btn" style="margin-top:18px">▶ Run payment journey</button><div class="receipt" id="receipt">No reconciliation receipt yet.</div></div><div class="payment-log" id="payment-log"><div class="payment-log-row"><span>Waiting for a settlement intent…</span><span>READY</span></div></div></div></section>
+      <footer><span>CAATINGA SENTINEL / CANOA RAIL / BUILD 0.2</span><span>Designed for resilient payments</span></footer>
+    </div>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      const fmtTime = (value) => value ? new Date(value).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+      async function get(path) { const res = await fetch(path); return res.json(); }
+      async function post(path, body) { const res = await fetch(path, { method: "POST", headers: body ? { "content-type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); return res.json(); }
+      function renderActivity(items) {
+        $("activity").innerHTML = (items.length ? items : [{ type:"success", message:"Sentinel initialized", at:null }]).slice(0, 7).map((item) => `<div class="activity-row"><span class="dot ${item.type === "failure" ? "failure" : item.type === "retry" ? "retry" : ""}"></span><div>${item.message}<span class="time">${fmtTime(item.at)}</span></div></div>`).join("");
+      }
+      function renderEvents(items) {
+        $("event-note").textContent = items.length ? `${items.length} recent events · replay-safe` : "No events yet · replay the demo to populate";
+        $("events").innerHTML = items.length ? items.slice(0, 8).map((event) => `<div class="event"><span class="event-type">${event.action ?? "contract_event"}</span><span><strong>${event.value?.bountyId ?? event.id}</strong><span class="event-meta">ledger ${event.ledger} · ${event.transactionHash}</span></span><span class="badge">INDEXED</span></div>`).join("") : `<div class="event"><span class="event-type">—</span><span>Awaiting Soroban events</span><span class="badge">READY</span></div>`;
+      }
+      function renderPayments(payload) {
+        const payment = payload.payments?.[0];
+        if (!payment) return;
+        const active = payment.status;
+        $("payment-states").innerHTML = payment.history.slice().reverse().filter((entry, index, all) => index === all.findIndex((item) => item.status === entry.status)).map((entry) => `<span class="state-chip ${entry.status === active ? "live" : ""}">${entry.status}</span>`).join("");
+        $("payment-log").innerHTML = payment.history.slice(0, 7).map((entry) => `<div class="payment-log-row"><span>${entry.note}</span><span>${entry.status.toUpperCase()}</span></div>`).join("");
+        $("payment-quote").innerHTML = `<div class="quote-cell"><span class="label">Gross</span><strong>$${payment.gross}</strong></div><div class="quote-cell"><span class="label">Operator fee</span><strong>$${payment.fee}</strong></div><div class="quote-cell"><span class="label">Payee receives</span><strong>$${payment.net}</strong></div>`;
+        $("risk-list").innerHTML = payment.risk.checks.map((check) => `<div class="risk ${check.pass ? "pass" : ""}">${check.pass ? "✓" : "!"} ${check.name.replaceAll("_", " ")}</div>`).join("");
+        get(`/api/payments/${payment.id}/receipt`).then((receipt) => { $("receipt").textContent = `Receipt ${receipt.receiptId} · SHA-256 ${receipt.digest}`; });
+      }
+      async function refresh() {
+        const [deployment, metrics, events, history, paymentPayload] = await Promise.all([get("/api/deployments/current"), get("/api/metrics"), get("/api/events?limit=8"), get("/api/deployments/history"), get("/api/payments")]);
+        $("network").textContent = deployment.network.toUpperCase();
+        $("contract-id").textContent = deployment.contractId;
+        $("wasm-hash").textContent = `wasm: ${deployment.wasmHash ?? "unknown"}`;
+        $("artifact-status").textContent = deployment.status === "not_deployed" ? "READY" : "FRESH";
+        $("contract-badge").textContent = `ARTIFACT v${deployment.history ? deployment.history.length + 2 : 2} · ${history.history.length} UPGRADES`;
+        $("event-count").textContent = metrics.indexedEvents;
+        $("reliability").textContent = `${metrics.reliability}%`;
+        $("retry-copy").textContent = `${metrics.retries} retries · ${metrics.failures} failures`;
+        renderActivity(metrics.activity);
+        renderEvents(events.events);
+        renderPayments(paymentPayload);
+      }
+      $("seed-btn").onclick = async () => { $("seed-btn").textContent = "↻ Replaying…"; await post("/api/demo/seed"); await refresh(); $("seed-btn").textContent = "▶ Replay demo stream"; };
+      $("failure-btn").onclick = async () => { $("failure-btn").textContent = "↻ Recovering…"; await post("/api/demo/failure"); await refresh(); $("failure-btn").textContent = "⚡ Inject RPC fault"; };
+      $("payment-btn").onclick = async () => { $("payment-btn").textContent = "↻ Settling…"; await post("/api/demo/payment"); await refresh(); $("payment-btn").textContent = "↻ Replay payment journey"; };
+      refresh().catch(() => { $("status-pill").textContent = "○ OFFLINE / API"; });
+      setInterval(refresh, 5000);
+    </script>
+  </body>
+</html>
