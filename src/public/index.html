@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Caatinga Sentinel · Soroban Ops Control Room</title>
+    <title>Canoa RailGuard · Settlement Control Room</title>
     <style>
       :root { --ink:#e7f2ed; --muted:#8ca09b; --bg:#07100f; --panel:rgba(13,28,25,.78); --line:rgba(168,235,213,.13); --lime:#b8ff72; --cyan:#69e8df; --orange:#ffb86b; --red:#ff7d87; }
       * { box-sizing:border-box; }
@@ -83,14 +83,14 @@
   <body>
     <div class="shell">
       <header>
-        <div class="brand"><span class="mark">✦</span> CAATINGA / SENTINEL</div>
+        <div class="brand"><span class="mark">✦</span> CANOA / RAILGUARD</div>
         <div class="topline"><span>SOROBAN OPS CONTROL ROOM</span><span class="pill" id="status-pill">● LIVE / LOCAL</span></div>
       </header>
       <section class="hero">
         <div>
           <div class="eyebrow">Artifact-aware automation · testnet</div>
-          <h1>Your backend should survive the <em>upgrade.</em></h1>
-          <p class="lede">Sentinel watches Caatinga deployment artifacts, keeps your contract identity fresh, and turns Soroban events into reliable, idempotent automation.</p>
+          <h1>Your payment should survive the <em>failure.</em></h1>
+          <p class="lede">RailGuard protects Stellar settlement when anchors, webhooks, and payout rails disagree — keeping escrow visible, retries safe, and receipts auditable.</p>
         </div>
         <div class="actions"><button class="primary" id="seed-btn">▶ Replay demo stream</button><button id="failure-btn">⚡ Inject RPC fault</button></div>
       </section>
@@ -103,14 +103,14 @@
       <section class="main">
         <div class="panel section">
           <div class="section-head"><div class="section-title">Deployment lifecycle</div><div class="section-note">artifact-driven · no hardcoded IDs</div></div>
-          <div class="timeline"><div class="step done"><div class="num">01 / DEPLOYED</div><h3>v1 · BountyVault</h3><p>Contract identity resolved from Caatinga artifacts.</p></div><div class="step active"><div class="num">02 / WATCHING</div><h3>Upgrade-safe runtime</h3><p>Watcher is ready to detect a new WASM hash or contract ID.</p></div><div class="step"><div class="num">03 / VERIFIED</div><h3>Replay without drift</h3><p>Events remain idempotent across contract lifecycle changes.</p></div></div>
+          <div class="timeline"><div class="step done"><div class="num">01 / ESCROWED</div><h3>USDC / XLM via SAC</h3><p>Funds are held by the Caatinga-deployed Soroban contract.</p></div><div class="step active"><div class="num">02 / RECONCILING</div><h3>Webhook-safe runtime</h3><p>Duplicate and out-of-order anchor events are quarantined.</p></div><div class="step"><div class="num">03 / SETTLED</div><h3>Receipt-backed payout</h3><p>Payee and operator split settle exactly once.</p></div></div>
           <div class="contract"><span><span class="label">Active contract</span><br><code id="contract-id">loading…</code></span><span class="badge" id="contract-badge">ARTIFACT v2</span></div>
         </div>
-        <div class="panel section"><div class="section-head"><div class="section-title">Reliability loop</div><div class="section-note">operator evidence</div></div><div class="activity" id="activity"><div class="activity-row"><span class="dot"></span><div>Sentinel initialized<span class="time">waiting for the first event</span></div></div></div></div>
+        <div class="panel section"><div class="section-head"><div class="section-title">Reliability loop</div><div class="section-note">operator evidence</div></div><div class="activity" id="activity"><div class="activity-row"><span class="dot"></span><div>RailGuard initialized<span class="time">waiting for the first event</span></div></div></div></div>
       </section>
       <section class="panel section" style="margin-top:12px"><div class="section-head"><div class="section-title">Live event stream</div><div class="section-note" id="event-note">No events yet · replay the demo to populate</div></div><div class="event-list" id="events"><div class="event"><span class="event-type">—</span><span>Awaiting Soroban events</span><span class="badge">READY</span></div></div></section>
       <section class="panel section" style="margin-top:12px"><div class="section-head"><div class="section-title">Canoa settlement rail</div><div class="section-note">USDC SAC · partial-state safe</div></div><div class="payment-panel"><div class="payment-card"><div class="eyebrow" style="margin-bottom:0">cross-border invoice</div><h3>US → Brazil / $250.00</h3><div class="payment-copy">A programmable escrow for Latin American freelancers and micro-businesses. The demo deliberately fails between funding and settlement, then recovers without double-paying.</div><div class="quote-grid" id="payment-quote"><div class="quote-cell"><span class="label">Gross</span><strong>$250.00</strong></div><div class="quote-cell"><span class="label">Operator fee</span><strong>$2.50</strong></div><div class="quote-cell"><span class="label">Payee receives</span><strong>$247.50</strong></div></div><div class="risk-list" id="risk-list"><div class="risk pass">✓ Testnet boundary</div><div class="risk pass">✓ Asset recognized</div></div><div class="payment-state" id="payment-states"><span class="state-chip">created</span><span class="state-chip">funded</span><span class="state-chip">settlement_pending</span><span class="state-chip">settled</span></div><button class="primary" id="payment-btn" style="margin-top:18px">▶ Run payment journey</button><div class="receipt" id="receipt">No reconciliation receipt yet.</div></div><div class="payment-log" id="payment-log"><div class="payment-log-row"><span>Waiting for a settlement intent…</span><span>READY</span></div></div></div></section>
-      <footer><span>CAATINGA SENTINEL / CANOA RAIL / BUILD 0.2</span><span>Designed for resilient payments</span></footer>
+      <footer><span>CANOA RAILGUARD / BUILD 1.0</span><span>Designed for resilient payments</span></footer>
     </div>
     <script>
       const $ = (id) => document.getElementById(id);
@@ -118,7 +118,7 @@
       async function get(path) { const res = await fetch(path); return res.json(); }
       async function post(path, body) { const res = await fetch(path, { method: "POST", headers: body ? { "content-type": "application/json" } : undefined, body: body ? JSON.stringify(body) : undefined }); return res.json(); }
       function renderActivity(items) {
-        $("activity").innerHTML = (items.length ? items : [{ type:"success", message:"Sentinel initialized", at:null }]).slice(0, 7).map((item) => `<div class="activity-row"><span class="dot ${item.type === "failure" ? "failure" : item.type === "retry" ? "retry" : ""}"></span><div>${item.message}<span class="time">${fmtTime(item.at)}</span></div></div>`).join("");
+        $("activity").innerHTML = (items.length ? items : [{ type:"success", message:"RailGuard initialized", at:null }]).slice(0, 7).map((item) => `<div class="activity-row"><span class="dot ${item.type === "failure" ? "failure" : item.type === "retry" ? "retry" : ""}"></span><div>${item.message}<span class="time">${fmtTime(item.at)}</span></div></div>`).join("");
       }
       function renderEvents(items) {
         $("event-note").textContent = items.length ? `${items.length} recent events · replay-safe` : "No events yet · replay the demo to populate";

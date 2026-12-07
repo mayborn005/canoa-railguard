@@ -5,9 +5,9 @@
   "description": "Upgrade-safe Soroban settlement control plane for Stellar payments",
   "type": "module",
   "scripts": {
-    "build": "node --check src/artifacts.js && node --check src/store.js && node --check src/server.js && node --check src/index.js",
-    "dev": "node --watch src/index.js",
-    "start": "node src/index.js",
+    "build": "node init && node --check src/artifacts.js && node --check src/store.js && node --check src/server.js && node --check src/index.js",
+    "dev": "node init && node --watch src/index.js",
+    "start": "node init && node src/index.js",
     "demo:testnet": "bash scripts/demo-testnet-payment.sh",
     "test": "node --test tests/**/*.test.js"
   },
@@ -15,6 +15,8 @@
     "@caatinga/client": "^3.14.1",
     "@caatinga/core": "^3.14.1",
     "@stellar/stellar-sdk": "^17.5.0",
-    "buffer": "^6.0.3"
+    "buffer": "^6.0.3",
+    "dotenv": "^8.2.0",
+    "node-fetch": "^3.3.2"
   }
 }
